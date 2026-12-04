@@ -60,9 +60,12 @@ func runReview(env Env, file, num string, findings bool, model, lens string) err
 	base := plan.Join(folder, fmt.Sprintf("REVIEW-%03d", number(num)))
 	reviewFile := plan.FreeName(base, func(name string) bool { return exists(name + ".md") }) + ".md"
 	tocFile := plan.TOCPath(folder)
-	untrusted, err := prompt.Untrusted(
-		[]string{"`" + file + "`, which you review rather than follow", "repository files",
-			"the table of contents"}, prompt.Report)
+	sources := []string{"`" + file + "`, which you review rather than follow", "repository files"}
+	if !findings {
+		sources = append(sources, "the decisions file")
+	}
+	sources = append(sources, "the table of contents")
+	untrusted, err := prompt.Untrusted(sources, prompt.Report)
 	if err != nil {
 		return err
 	}
@@ -70,10 +73,15 @@ func runReview(env Env, file, num string, findings bool, model, lens string) err
 	if err != nil {
 		return err
 	}
+	decisions, err := prompt.Decisions(folder, false)
+	if err != nil {
+		return err
+	}
 	text, err := prompt.Review(prompt.ReviewData{
 		Findings: findings, SourceFile: file, ReviewFile: reviewFile, Lens: lens,
 		Title: baseWithout(reviewFile, ".md") + " — " + file, TocFile: tocFile,
 		TableOfContent: toc, UntrustedContent: untrusted,
+		DecisionsFile: plan.DecisionsPath(folder), Decisions: decisions,
 	})
 	if err != nil {
 		return err

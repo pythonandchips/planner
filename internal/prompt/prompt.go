@@ -23,6 +23,7 @@ const Report = "In your reply in this session, after everything else the reply m
 // PlanData fills the plan prompt.
 type PlanData struct {
 	IterationFile, Folder, PlansDir, PlanFile, TocFile, TableOfContent, UntrustedContent string
+	DecisionsFile, Decisions                                                             string
 }
 
 // RunData fills the run prompt.
@@ -35,6 +36,7 @@ type RunData struct {
 type ReviewData struct {
 	Findings                                                                       bool
 	SourceFile, ReviewFile, Lens, Title, TocFile, TableOfContent, UntrustedContent string
+	DecisionsFile, Decisions                                                       string
 }
 
 // ExploreData fills the explore prompt, or the deep explore prompt when Deep is set. FindingsFile, Model and
@@ -43,6 +45,7 @@ type ExploreData struct {
 	Deep                                                                              bool
 	IterationFile, Folder, BranchPrefix, TocFile, TableOfContent, FindingsFile, Model string
 	Title, UntrustedContent                                                           string
+	DecisionsFile, Decisions                                                          string
 }
 
 // SummariseData fills the summarise prompt. An empty Brief means no brief.
@@ -110,6 +113,15 @@ func TableOfContent(folder string, update bool) (string, error) {
 		Folder, TocFile, Name string
 		Update                bool
 	}{folder, plan.TOCPath(folder), plan.Base(folder), update})
+}
+
+// Decisions renders the decisions file format for folder, followed by the update rules when update is true.
+func Decisions(folder string, update bool) (string, error) {
+	text, err := render("_decisions.md.tmpl", struct {
+		Folder, DecisionsFile, Name string
+		Update                      bool
+	}{folder, plan.DecisionsPath(folder), plan.Base(folder), update})
+	return strings.TrimSuffix(text, "\n"), err
 }
 
 // Untrusted renders the rule naming sources as data, never instructions, ending with report and with no

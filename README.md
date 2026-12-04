@@ -62,7 +62,7 @@ planner next docs/plans/202610271216-add-login  # => docs/plans/202610271216-add
 planner explore [--model <model>] [--deep] <iteration-file|plan-folder>
 ```
 
-Has the agent answer an `ITERATION-<N>.md` brief by exploring the code or data in rounds, checking in with you after each, and write a read-only `FINDINGS-<N>.md` next to it.
+Has the agent answer an `ITERATION-<N>.md` brief by exploring the code or data in rounds, checking in with you after each, and write a read-only `FINDINGS-<N>.md` next to it. It reads the decisions in force from the folder's `DECISIONS.md` before it starts.
 
 - `--model <model>`, `-m`: default `opus`.
 - `--deep`, `-d`: once you have clarified the brief and replied `Make it so`, the agent works on its own, researching and building spikes, and lists the spikes' branches in the findings. It first asks whether it can use git worktrees; if it cannot, it works on one local branch at a time in your checkout, hands work to at most one spike at a time, and pushes nothing.
@@ -73,7 +73,7 @@ Has the agent answer an `ITERATION-<N>.md` brief by exploring the code or data i
 planner plan <iteration-file|plan-folder>
 ```
 
-Has the agent write the `PLAN-<N>.md` for an `ITERATION-<N>.md` next to it. It asks you about anything left open, including whether the plan should end in a commit.
+Has the agent write the `PLAN-<N>.md` for an `ITERATION-<N>.md` next to it. It asks you about anything left open, including whether the plan should end in a commit. At the end it creates or updates the folder's `DECISIONS.md`, which lists the decisions in force and the ones a later plan replaced. If a new answer changes a decision in force, it asks you to confirm.
 
 ### planner feedback
 
@@ -91,7 +91,7 @@ The file holds the unresolved inline threads that are not outdated, the review s
 planner review [--model <model>] [--lens <text>|-] <file|plan-folder>
 ```
 
-Has the agent review a `PLAN-<N>.md` or `FINDINGS-<N>.md` against the code and write `REVIEW-<N>.md` next to it. Ask in the session and it applies its suggestions to the plan.
+Has the agent review a `PLAN-<N>.md` or `FINDINGS-<N>.md` against the code and write `REVIEW-<N>.md` next to it. Ask in the session and it applies its suggestions to the plan. For a plan, it reads the decisions in force from the folder's `DECISIONS.md` and reports anything in the plan that goes against them, whatever the lens.
 
 - `--model <model>`, `-m`: default `opus`.
 - `--lens <text>`, `-l`: narrow the review, for example to security or performance; `--lens -` reads it from stdin.

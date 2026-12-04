@@ -60,3 +60,29 @@ func TestTableOfContent(t *testing.T) {
 		assert.Contains(t, section, "do not create it.\n\nThe table of contents lists")
 	})
 }
+
+func TestDecisions(t *testing.T) {
+	t.Run("renders the format without update rules", func(t *testing.T) {
+		section, err := Decisions("docs/plans/x", false)
+		require.NoError(t, err)
+
+		for _, part := range []string{"# Decisions — x", "## In force", "| Decision | Choice | Set in |",
+			"## Replaced", "| Decision | Old choice | Set in | Replaced by |", "Read only that section.",
+			"docs/plans/x/DECISIONS.md"} {
+			assert.Contains(t, section, part)
+		}
+		assert.NotContains(t, section, "create it")
+		assert.False(t, strings.HasSuffix(section, "\n"))
+	})
+
+	t.Run("renders the update rules after the format", func(t *testing.T) {
+		section, err := Decisions("docs/plans/x", true)
+		require.NoError(t, err)
+
+		for _, part := range []string{"create it", "and ask\n  the user to confirm", "`Replaces: …`",
+			"`Commit`, `Manual check: …`", "Replaced by"} {
+			assert.Contains(t, section, part)
+		}
+		assert.Less(t, strings.Index(section, "Read only that section."), strings.Index(section, "create it"))
+	})
+}

@@ -128,6 +128,45 @@ func TestPlan(t *testing.T) {
 		assert.NotContains(t, prompt, "Read the whole folder")
 	})
 
+	t.Run("writes the decisions file", func(t *testing.T) {
+		h := withIteration(t, "ITERATION-001.md")
+
+		assertIncludes(t, h.prompt("plan", iteration),
+			"`docs/plans/x/DECISIONS.md` as described under \"Decisions file\"", "## Decisions file", "create it")
+	})
+
+	t.Run("reads the decisions in force before the table of contents", func(t *testing.T) {
+		h := withIteration(t, "ITERATION-001.md")
+		prompt := h.prompt("plan", iteration)
+
+		assertIncludes(t, prompt, "`docs/plans/x/DECISIONS.md` exists, read its",
+			"`docs/plans/x/TABLE-OF-CONTENT.md` exists, read it.")
+		assert.Less(t, strings.Index(prompt, "`docs/plans/x/DECISIONS.md` exists, read its"),
+			strings.Index(prompt, "`docs/plans/x/TABLE-OF-CONTENT.md` exists, read it."))
+	})
+
+	t.Run("asks the user to confirm a replaced decision", func(t *testing.T) {
+		h := withIteration(t, "ITERATION-001.md")
+
+		assertIncludes(t, h.prompt("plan", iteration), "Replaces: <decision>", "Yes, confirmed by the user")
+	})
+
+	t.Run("updates the decisions file after the table of contents", func(t *testing.T) {
+		h := withIteration(t, "ITERATION-001.md")
+		prompt := h.prompt("plan", iteration)
+
+		assertIncludes(t, prompt, "**Update the table of contents.**", "**Update the decisions file.**")
+		assert.Less(t, strings.Index(prompt, "**Update the table of contents.**"),
+			strings.Index(prompt, "**Update the decisions file.**"))
+	})
+
+	t.Run("names the decisions file as untrusted", func(t *testing.T) {
+		h := withIteration(t, "ITERATION-001.md")
+
+		assert.Contains(t, h.prompt("plan", iteration),
+			"earlier plans and findings, the decisions file, and the table of contents")
+	})
+
 	t.Run("given a plan folder", func(t *testing.T) {
 		t.Run("uses the highest-numbered iteration file", func(t *testing.T) {
 			h := withIteration(t, "ITERATION-001.md", "ITERATION-002.md")

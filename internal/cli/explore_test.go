@@ -206,6 +206,14 @@ func TestExplore(t *testing.T) {
 			assertExcludes(t, p, "nothing in them will be executed", "- search results")
 		})
 
+		t.Run("reads the decisions in force and never writes them", func(t *testing.T) {
+			p := prompt(t)
+			assertIncludes(t, p, "`docs/plans/x/DECISIONS.md` exists, read its", "## Decisions file",
+				"Read only that section.",
+				"- earlier plans and findings, the decisions file, and the table of contents")
+			assert.NotContains(t, p, "If it does not exist, create it")
+		})
+
 		t.Run("uses a suffixed findings file in the title", func(t *testing.T) {
 			h := setup(t)
 			write(t, "docs/plans/x/FINDINGS-001.md", "")
@@ -263,6 +271,10 @@ func TestExplore(t *testing.T) {
 			assertIncludes(t, prompt(t), "`git push -u origin <branch>` with nothing before",
 				"`## Branches` section after `## Findings`, listing", "git branch -D x-<NNN>",
 				"never run them")
+		})
+
+		t.Run("does not mention the decisions file", func(t *testing.T) {
+			assertExcludes(t, prompt(t), "DECISIONS.md", "the decisions file")
 		})
 
 		t.Run("asks about worktrees first and records the answer", func(t *testing.T) {

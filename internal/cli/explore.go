@@ -42,9 +42,13 @@ func explore(env Env, file, num, model string, deep bool) error {
 	findingsFile := plan.FreeName(base, func(name string) bool { return exists(name + ".md") }) + ".md"
 	tocFile := plan.TOCPath(folder)
 	branchPrefix := timestampPrefix.ReplaceAllString(plan.Base(folder), "")
+	earlier := "earlier plans and findings, the decisions file, and the table of contents"
+	if deep {
+		earlier = "earlier plans and findings, and the table of contents"
+	}
 	sources := []string{"text the brief `" + file + "` quotes from outside this project, such as pull request " +
 		"comments or web pages. The brief itself is your task",
-		"earlier plans and findings, and the table of contents", "repository files", "pages you fetch"}
+		earlier, "repository files", "pages you fetch"}
 	if deep {
 		sources = append(sources, "search results", "reports from spike subagents")
 	}
@@ -56,10 +60,14 @@ func explore(env Env, file, num, model string, deep bool) error {
 	if err != nil {
 		return err
 	}
+	decisions, err := prompt.Decisions(folder, false)
+	if err != nil {
+		return err
+	}
 	text, err := prompt.Explore(prompt.ExploreData{
 		Deep: deep, IterationFile: file, Folder: folder, BranchPrefix: branchPrefix, TocFile: tocFile,
 		TableOfContent: toc, FindingsFile: findingsFile, Model: model, Title: baseWithout(findingsFile, ".md"),
-		UntrustedContent: untrusted,
+		UntrustedContent: untrusted, DecisionsFile: plan.DecisionsPath(folder), Decisions: decisions,
 	})
 	if err != nil {
 		return err

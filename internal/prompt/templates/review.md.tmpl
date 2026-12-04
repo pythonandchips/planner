@@ -3,9 +3,10 @@
 Review the plan `{{.SourceFile}}` and write the review to
 `{{.ReviewFile}}`. Read the plan, then read the parts of the
 codebase it touches and check the plan against them. Do not
-read other files in the plan folder, except to update
-the table of contents as described under "Table of
-contents". Never use them to inform the review.
+read other files in the plan folder, except
+`{{.DecisionsFile}}` as described under "Decisions in
+force", and except to update the table of contents as
+described under "Table of contents". Never use them to inform the review.
 
 ## Rules
 
@@ -47,6 +48,19 @@ anything outside it.
    works.
 5. The plan does not miss risks or regressions.
 {{end}}
+## Decisions in force
+
+This check applies whether or not there is a lens.
+If `{{.DecisionsFile}}` exists, read its
+`## In force` section before you review the plan.
+Report as a high-confidence finding each place where
+the plan goes against a decision in force and its
+Decisions table has no `Replaces: <decision>` row
+for it. If `{{.DecisionsFile}}` does not exist,
+skip this check.
+
+{{.Decisions}}
+
 ## Report
 
 Write `{{.ReviewFile}}` with these sections, in order:

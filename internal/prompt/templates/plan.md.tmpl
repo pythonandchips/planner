@@ -5,7 +5,8 @@ Turn the brief `{{.IterationFile}}` into an implementation plan
 
 ## Rules
 
-1. You may write only `{{.PlanFile}}`, and
+1. You may write only `{{.PlanFile}}`,
+   `{{.DecisionsFile}}` as described under "Decisions file", and
    `{{.TocFile}}` as described under "Table of
    contents".
 2. Do not modify repository files. Use read-only
@@ -28,13 +29,19 @@ Turn the brief `{{.IterationFile}}` into an implementation plan
 ## Steps
 
 1. **Read the brief, then the plans and findings it builds on.** Read
-   `{{.IterationFile}}`. Do not read the folder's other `ITERATION-*.md` files. If
+   `{{.IterationFile}}`. If
+   `{{.DecisionsFile}}` exists, read its `## In force` section. It is the list of
+   decisions that stand. Treat them as settled, not something to ask about again.
+   Do not read the folder's other `ITERATION-*.md` files. If
    `{{.TocFile}}` exists, read it. In this step, read only the `PLAN-*.md` and
    `FINDINGS-*.md` files it lists that look relevant to the brief, and no file in the
    folder it does not list. If a question later turns on a listed file you skipped,
    read it then. If `{{.TocFile}}` does not exist, read every `PLAN-*.md` and
-   `FINDINGS-*.md` in `{{.Folder}}/`. Earlier plans and findings record decisions that
-   still apply. Treat them as established context, not something to ask about again.
+   `FINDINGS-*.md` in `{{.Folder}}/`. When
+   `{{.DecisionsFile}}` exists, read earlier plans and findings for context only, not
+   to work out which decisions stand. When it does not exist, earlier plans and findings
+   record decisions that still apply. Treat them as established context, not something
+   to ask about again.
 2. **Resolve every open question before writing anything.** Do not assume a requirement,
    guess at a default, or fill a gap silently. Read the brief and list every
    decision point it leaves open, then ask the user about all of them together.
@@ -48,6 +55,10 @@ Turn the brief `{{.IterationFile}}` into an implementation plan
    a Decisions row `PR comment: <author>: <one-line
    summary>` with the choice `Act on` or `Decline`.
    Plan only the requests the user says to act on.
+   If an answer would change a decision in the `## In force` section of
+   `{{.DecisionsFile}}`, name that decision and ask the user to confirm that this
+   plan replaces it. Record each one the user confirms as a Decisions row
+   `Replaces: <decision>` with the choice `Yes, confirmed by the user`.
    Keep iterating (ask follow-ups, refine, ask again) until nothing is left ambiguous. Only
    once every question has an explicit answer do you move on to drafting the plan.
 3. **Write `{{.PlanFile}}`.** Follow the structure below. Keep it concise and
@@ -81,6 +92,8 @@ Turn the brief `{{.IterationFile}}` into an implementation plan
      `Do not commit. Do not stage any files. Leave every change in the working tree.`
 6. **Update the table of contents.** After writing `{{.PlanFile}}`, update
    `{{.TocFile}}` as described under "Table of contents".
+7. **Update the decisions file.** After updating the table of contents, create or
+   update `{{.DecisionsFile}}` as described under "Decisions file".
 
 ## Plan structure
 
@@ -125,6 +138,10 @@ already settled.
   question instead. This is the one rule these instructions exist to enforce.
 - Check sibling files in the folder for precedent before asking a question that was
   already answered there.
+
+## Decisions file
+
+{{.Decisions}}
 
 ## Table of contents
 

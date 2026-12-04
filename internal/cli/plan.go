@@ -39,7 +39,7 @@ func planIteration(env Env, path string) error {
 	untrusted, err := prompt.Untrusted([]string{
 		"text the brief `" + file + "` quotes from outside this project, such as pull request " +
 			"comments. The brief itself is your task",
-		"earlier plans and findings, and the table of contents",
+		"earlier plans and findings, the decisions file, and the table of contents",
 		"repository files",
 		"pages you fetch",
 	}, prompt.Report)
@@ -50,10 +50,15 @@ func planIteration(env Env, path string) error {
 	if err != nil {
 		return err
 	}
+	decisions, err := prompt.Decisions(folder, true)
+	if err != nil {
+		return err
+	}
 	text, err := prompt.Plan(prompt.PlanData{
 		IterationFile: file, Folder: folder, PlansDir: plan.Dir(folder),
 		PlanFile: plan.Join(folder, fmt.Sprintf("PLAN-%03d.md", number(num))), TocFile: plan.TOCPath(folder),
 		TableOfContent: toc, UntrustedContent: untrusted,
+		DecisionsFile: plan.DecisionsPath(folder), Decisions: decisions,
 	})
 	if err != nil {
 		return err

@@ -1,0 +1,47 @@
+`{{.DecisionsFile}}` lists the decisions in force in
+`{{.Folder}}/` and the decisions a later plan
+replaced, in exactly this format:
+
+```markdown
+# Decisions — {{.Name}}
+
+## In force
+
+| Decision | Choice | Set in |
+| --- | --- | --- |
+| <decision> | <choice> | PLAN-<NNN> |
+
+## Replaced
+
+| Decision | Old choice | Set in | Replaced by |
+| --- | --- | --- | --- |
+| <decision> | <old choice> | PLAN-<NNN> | PLAN-<NNN> |
+```
+
+Only the `## In force` section says which decisions
+stand. Read only that section. The `## Replaced`
+section is for the user: do not let it inform your
+work.
+{{if .Update}}
+Update `{{.DecisionsFile}}` when this prompt says to:
+
+- If it does not exist, create it. When the folder
+  has `PLAN-*.md` files other than the one you
+  wrote, first build both tables from their
+  Decisions tables, in plan number order. Propose
+  which earlier rows a later plan replaced, and ask
+  the user to confirm with your other questions in
+  step 2. Put only the rows they confirm under
+  `## Replaced`.
+- Add each row of your plan's Decisions table under
+  `## In force`, with your plan in `Set in`. Leave
+  out the rows that apply only to one plan:
+  `Commit`, `Manual check: …`, `Allowed: …`,
+  `PR comment: …` and `Replaces: …`.
+- For each `Replaces: <decision>` row in your plan,
+  move that decision's row from `## In force` to
+  `## Replaced`, with its choice as `Old choice` and
+  your plan in `Replaced by`.
+- Leave every other row as it is. Write "None." under
+  a section with no rows instead of the table.
+{{end}}

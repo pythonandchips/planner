@@ -128,6 +128,11 @@ func TestReview(t *testing.T) {
 			assert.NotContains(t, prompt(t), "**Lens:**")
 		})
 
+		t.Run("checks the plan against the decisions in force", func(t *testing.T) {
+			assertIncludes(t, prompt(t), "## Decisions in force", "This check applies whether or not there is a lens.",
+				"Replaces: <decision>", "`docs/plans/x/DECISIONS.md`", "- the decisions file")
+		})
+
 		t.Run("lets the agent apply suggestions to the plan", func(t *testing.T) {
 			assertIncludes(t, prompt(t), "You may write only `docs/plans/x/REVIEW-001.md`,\n   "+
 				"`docs/plans/x/PLAN-001.md` when the user asks you to",
@@ -158,6 +163,11 @@ func TestReview(t *testing.T) {
 
 			assertIncludes(t, p, "only through the lens below", "check security\n", "`## Lens`")
 			assert.NotContains(t, p, "Check that:")
+		})
+
+		t.Run("still checks the decisions in force", func(t *testing.T) {
+			assertIncludes(t, run(t, setup(t), "--lens", "check security", plan).Prompt, "## Decisions in force",
+				"This check applies whether or not there is a lens.")
 		})
 
 		t.Run("adds a lens line to the summary", func(t *testing.T) {
@@ -278,6 +288,10 @@ func TestReview(t *testing.T) {
 				assert.True(t, strings.HasPrefix(p, "# Review Findings\n"))
 				assertIncludes(t, p, "Review the findings `docs/plans/x/FINDINGS-001.md`",
 					"`# REVIEW-001 — docs/plans/x/FINDINGS-001.md`")
+			})
+
+			t.Run("does not mention the decisions file", func(t *testing.T) {
+				assertExcludes(t, prompt(t), "DECISIONS.md", "the decisions file")
 			})
 
 			t.Run("has the findings checklist and lets the agent apply suggestions", func(t *testing.T) {

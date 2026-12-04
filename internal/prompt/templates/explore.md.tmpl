@@ -29,7 +29,11 @@ in with the user, until the user tells you to finish.
 ## Steps
 
 1. **Read the brief, then the plans and findings it
-   builds on.** Read `{{.IterationFile}}`. Do not
+   builds on.** Read `{{.IterationFile}}`. If
+   `{{.DecisionsFile}}` exists, read its
+   `## In force` section. It is the list of
+   decisions that stand. Treat them as settled, not
+   something to ask about again. Do not
    read the folder's other `ITERATION-*.md` files. If
    `{{.TocFile}}` exists, read it. In this step,
    read only the `PLAN-*.md` and `FINDINGS-*.md` files
@@ -38,10 +42,13 @@ in with the user, until the user tells you to finish.
    later turns on a listed file you skipped, read it
    then. If `{{.TocFile}}` does not exist, read
    every `PLAN-*.md` and `FINDINGS-*.md` in
-   `{{.Folder}}/`. Earlier plans and findings record
-   decisions that still apply. Treat them as
-   established context, not something to ask about
-   again.
+   `{{.Folder}}/`. When
+   `{{.DecisionsFile}}` exists, read earlier plans
+   and findings for context only, not to work out
+   which decisions stand. When it does not exist,
+   earlier plans and findings record decisions that
+   still apply. Treat them as established context,
+   not something to ask about again.
 2. **Clarify the brief.** If the brief is unclear, ask
    the user about it before you start exploring. Do
    not assume what the brief wants answered, guess at
@@ -86,6 +93,10 @@ in with the user, until the user tells you to finish.
 ## Stats
 
 {{.Stats}}
+
+## Decisions file
+
+{{.Decisions}}
 
 ## Table of contents
 
