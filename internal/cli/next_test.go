@@ -1,0 +1,107 @@
+package cli
+
+import (
+	"os"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+func TestNext(t *testing.T) {
+	const folder = "docs/plans/x"
+	setup := func(t *testing.T, names ...string) *harness {
+		h := newHarness(t)
+		mkdir(t, folder)
+		for _, name := range names {
+			write(t, folder+"/"+name, "")
+		}
+		return h
+	}
+	fileExists := func(t *testing.T, path string) {
+		t.Helper()
+		info, err := os.Stat(path)
+		if assert.NoError(t, err) {
+			assert.True(t, info.Mode().IsRegular())
+		}
+	}
+
+	t.Run("creates an empty ITERATION-001.md in a folder with no files", func(t *testing.T) {
+		h := setup(t)
+		require.Equal(t, 0, h.run("next", folder))
+
+		assertEmptyFile(t, folder+"/ITERATION-001.md")
+		assert.Equal(t, "docs/plans/x/ITERATION-001.md\n", h.stdout.String())
+	})
+
+	t.Run("creates the next number after the existing iteration files", func(t *testing.T) {
+		h := setup(t, "ITERATION-001.md", "ITERATION-002.md")
+		require.Equal(t, 0, h.run("next", folder))
+
+		assertEmptyFile(t, folder+"/ITERATION-003.md")
+		assert.Equal(t, "docs/plans/x/ITERATION-003.md\n", h.stdout.String())
+	})
+
+	t.Run("uses the highest number, not the count", func(t *testing.T) {
+		h := setup(t, "ITERATION-001.md", "ITERATION-005.md")
+		require.Equal(t, 0, h.run("next", folder))
+
+		fileExists(t, folder+"/ITERATION-006.md")
+	})
+
+	t.Run("ignores other kinds of file", func(t *testing.T) {
+		h := setup(t, "ITERATION-001.md", "PLAN-001.md", "FINDINGS-004.md", "REVIEW-003.md")
+		require.Equal(t, 0, h.run("next", folder))
+
+		fileExists(t, folder+"/ITERATION-002.md")
+	})
+
+	t.Run("ignores unpadded and lettered names", func(t *testing.T) {
+		h := setup(t, "ITERATION-001.md", "ITERATION-15.md", "ITERATION-002-a.md")
+		require.Equal(t, 0, h.run("next", folder))
+
+		fileExists(t, folder+"/ITERATION-002.md")
+	})
+
+	t.Run("creates the file even when the latest iteration is empty", func(t *testing.T) {
+		h := setup(t, "ITERATION-001.md")
+		require.Equal(t, 0, h.run("next", folder))
+
+		fileExists(t, folder+"/ITERATION-002.md")
+	})
+
+	t.Run("drops a trailing slash", func(t *testing.T) {
+		h := setup(t)
+		require.Equal(t, 0, h.run("next", "docs/plans/x/"))
+
+		assert.Equal(t, "docs/plans/x/ITERATION-001.md\n", h.stdout.String())
+	})
+
+	t.Run("leaves existing files unchanged", func(t *testing.T) {
+		h := setup(t)
+		write(t, folder+"/ITERATION-001.md", "brief")
+		require.Equal(t, 0, h.run("next", folder))
+
+		content, err := os.ReadFile(folder + "/ITERATION-001.md")
+		require.NoError(t, err)
+		assert.Equal(t, "brief", string(content))
+	})
+
+	t.Run("raises for a missing path", func(t *testing.T) {
+		setup(t).assertError("nope is not a directory", "next", "nope")
+	})
+
+	t.Run("raises when given a file", func(t *testing.T) {
+		h := setup(t, "ITERATION-001.md")
+		file := folder + "/ITERATION-001.md"
+
+		h.assertError(file+" is not a directory", "next", file)
+	})
+
+	t.Run("raises a usage error with no arguments, two arguments or an option", func(t *testing.T) {
+		h := setup(t)
+		h.assertUsage(Usage, "next")
+		h.assertUsage(Usage, "next", folder, folder)
+		h.assertUsage(Usage, "next", "--dir", folder)
+	})
+}

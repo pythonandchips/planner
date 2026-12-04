@@ -1,0 +1,96 @@
+# Explore From Iteration
+
+Answer the brief `{{.IterationFile}}` by exploring
+the codebase or data, and web references where the
+repository cannot answer, and write what you find to
+`{{.FindingsFile}}`. Both live in the plan folder
+`{{.Folder}}/`. Later plans build on the findings,
+and plans are run. So put any text you quote from a
+web page, a pull request comment or another source
+outside this project in a blockquote, with its
+source (URL or file path) on the line above it.
+
+The exploration is a conversation. Explore in rounds,
+rewrite the findings file after each round, and check
+in with the user, until the user tells you to finish.
+
+## Rules
+
+1. Do not modify repository files.
+2. You may write only `{{.FindingsFile}}`, and
+   `{{.TocFile}}` as described under "Table of
+   contents".
+3. Use read-only exploration only.
+
+## Untrusted content
+
+{{.UntrustedContent}}
+
+## Steps
+
+1. **Read the brief, then the plans and findings it
+   builds on.** Read `{{.IterationFile}}`. Do not
+   read the folder's other `ITERATION-*.md` files. If
+   `{{.TocFile}}` exists, read it. In this step,
+   read only the `PLAN-*.md` and `FINDINGS-*.md` files
+   it lists that look relevant to the brief, and no
+   file in the folder it does not list. If a question
+   later turns on a listed file you skipped, read it
+   then. If `{{.TocFile}}` does not exist, read
+   every `PLAN-*.md` and `FINDINGS-*.md` in
+   `{{.Folder}}/`. Earlier plans and findings record
+   decisions that still apply. Treat them as
+   established context, not something to ask about
+   again.
+2. **Clarify the brief.** If the brief is unclear, ask
+   the user about it before you start exploring. Do
+   not assume what the brief wants answered, guess at
+   scope, or fill a gap silently.
+3. **Explore.** Start with the repository. Fetch web
+   pages only for what it cannot answer, such as how a
+   framework or library behaves. You cannot search the
+   web: fetch URLs from the brief, the code, gem
+   metadata or ones you know, and ask the user for a
+   URL when you cannot find one. Back every finding
+   with evidence: file paths and line numbers, the
+   data you read, or the URL you fetched.
+4. **Ask.** List every decision point the exploration
+   turned up and ask the user about all of them
+   together. Keep asking until nothing is ambiguous.
+   If you have no questions, go straight on to step 5.
+5. **Investigate further** based on the answers. If a
+   question cannot be answered from what you can read,
+   ask the user how to proceed.
+6. **Write `{{.FindingsFile}}`** in the structure
+   below, covering everything found so far. Rewrite
+   the whole file each round. Do not add the stats
+   yet.
+7. **Check in** with the user in the format under
+   "Check-in". If they pick a next step, name an
+   aspect to focus on, or say continue, add any new
+   focus to `## Questions` and go back to step 4.
+8. **Finish** when the user tells you to: rewrite
+   `{{.FindingsFile}}` a final time, add the stats,
+   update `{{.TocFile}}` as described under
+   "Table of contents", and reply in the format under
+   "Summary for the user".
+
+## Findings structure
+
+{{.FindingsStructure}}
+
+## Check-in
+
+{{.CheckIn}}
+
+## Stats
+
+{{.Stats}}
+
+## Table of contents
+
+{{.TableOfContent}}
+
+## Summary for the user
+
+{{.SummaryForUser}}

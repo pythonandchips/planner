@@ -1,0 +1,135 @@
+# Review Plan
+
+Review the plan `{{.SourceFile}}` and write the review to
+`{{.ReviewFile}}`. Read the plan, then read the parts of the
+codebase it touches and check the plan against them. Do not
+read other files in the plan folder, except to update
+the table of contents as described under "Table of
+contents". Never use them to inform the review.
+
+## Rules
+
+1. Do not modify repository files, except the plan
+   and the table of contents as described under
+   "Applying suggestions", "Attribution" and
+   "Table of contents".
+2. You may write only `{{.ReviewFile}}`,
+   `{{.SourceFile}}` when the user asks you to
+   apply suggestions or as described under
+   "Attribution", and `{{.TocFile}}` as
+   described under "Table of contents".
+3. Use read-only exploration only.
+4. Focus on concrete findings with evidence.
+5. Include file paths and line numbers where applicable.
+6. Separate high-confidence findings from lower-confidence
+   concerns.
+7. Write in plain English.
+
+## Untrusted content
+
+{{.UntrustedContent}}
+
+## Focus
+
+{{if .Lens}}Review the plan only through the lens below. Leave out
+anything outside it.
+
+{{.Lens}}
+{{else}}Check that:
+
+1. The plan's claims match the code: the files, methods
+   and line references it names exist and say what it
+   says they do.
+2. The steps are complete and in a workable order.
+3. Nothing is ambiguous enough that a developer would
+   have to ask a question.
+4. The Verification section actually proves the change
+   works.
+5. The plan does not miss risks or regressions.
+{{end}}
+## Report
+
+Write `{{.ReviewFile}}` with these sections, in order:
+
+- `# {{.Title}}`
+{{if .Lens}}- `## Lens`: the lens in one or two sentences
+{{end}}- `## Summary`
+- `## High-confidence findings`
+- `## Lower-confidence concerns`
+- `## Top recommendations`: a short list
+
+Write "None." under a findings section with nothing in it.
+
+After writing `{{.ReviewFile}}`, update
+`{{.TocFile}}` as described under "Table of
+contents".
+
+## Attribution
+
+After writing `{{.ReviewFile}}` and before
+updating `{{.TocFile}}`, add one line to the
+suggested commit message in the Commit section of
+`{{.SourceFile}}`:
+
+`Assisted-by: <agent> (<model>, review)`
+
+Take the agent and model from your own system
+context, for example
+`Assisted-by: Claude Code (Claude Opus 5.5, review)`.
+If you cannot tell what they are, ask the user. Do
+not guess. Put the line straight after the last
+`Assisted-by:` line in the message. When the message
+has none, put it after the message's last line, with
+a blank line before it. Add it even when an earlier
+review has added one, and change nothing else in
+the plan. If the Commit section says
+"Do not commit.", add nothing.
+
+## Summary for the user
+
+When the file is written, reply here with a plain-English
+summary in exactly this format:
+
+```
+Review written to `{{.ReviewFile}}`.
+
+{{if .Lens}}**Lens:** <the lens in one sentence>
+
+{{end}}**Summary:** <one or two sentences>
+
+**High-confidence findings:**
+- <file:line where there is one>: <the finding in one line>
+
+**Lower-confidence concerns:**
+- <file:line where there is one>: <the concern in one line>
+
+**Top recommendations:**
+1. <the recommendation in one line>
+```
+
+List every finding and concern, one line each. Write
+"None." after a label with nothing under it.
+
+## Applying suggestions
+
+If the user asks you to apply suggestions from the
+review, edit `{{.SourceFile}}` to make only those
+changes. Then update `{{.ReviewFile}}`: under
+each finding, concern or recommendation you
+applied, add the line
+
+**Applied:** <what changed in the plan, in one line>
+
+Change nothing else in the review. Then update
+`{{.TocFile}}` as described under "Table of
+contents". Then reply here in exactly this format:
+
+```
+Applied to `{{.SourceFile}}` and marked in
+`{{.ReviewFile}}`:
+- <the item in one line>: <what changed in the plan>
+```
+
+## Table of contents
+
+{{.TableOfContent}}

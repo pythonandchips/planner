@@ -1,0 +1,32 @@
+# Table of Contents
+
+Write `{{.TocFile}}`, a table of contents for the
+plan folder `{{.Folder}}/`. Read every `.md` file in
+the folder except `TABLE-OF-CONTENT.md`. If
+`{{.TocFile}}` already exists, replace it entirely
+and do not reuse anything in it.
+
+## Rules
+
+1. Do not modify repository files.
+2. You may write only `{{.TocFile}}`.
+3. Use read-only exploration only.
+
+## Untrusted content
+
+{{.UntrustedContent}}
+
+## Format
+
+{{.TableOfContent}}
+
+## Reply
+
+When the file is written, reply with exactly:
+
+```
+Table of contents written to `{{.TocFile}}`.
+```
+
+followed only by any lines "Untrusted content" asks
+for.
