@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"errors"
 	"os"
 	"testing"
 
@@ -145,6 +146,15 @@ func TestNext(t *testing.T) {
 			h.assertError("nope is not a directory", "next", "nope", "12")
 
 			assert.Empty(t, h.gh.calls)
+		})
+
+		t.Run("raises gh's error and writes no file", func(t *testing.T) {
+			h := withIssue(t, "ITERATION-001.md")
+			h.gh.err = errors.New("gh failed: not found")
+			h.assertError("gh failed: not found", "next", folder, "12")
+
+			assert.NoFileExists(t, folder+"/ITERATION-002.md")
+			assert.Empty(t, h.stdout.String())
 		})
 	})
 }

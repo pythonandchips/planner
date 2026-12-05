@@ -27,7 +27,7 @@ keeps only argument handling and output, and the Usage text and `README.md` are 
 - `internal/cli/next.go` — accept an optional issue argument and call `internal/next`
 - `internal/cli/next_test.go` — update the usage test, add issue cases
 - `internal/cli/root.go` — `Usage` line for `next`
-- `internal/cli/root_test.go` — `fakeGH` gains an `issue` canned response
+- `internal/cli/root_test.go` — `fakeGH` gains an `issue` canned response and an `err` error mode
 - `README.md` — `### planner next` section
 
 `plan.NextIteration` stays in `internal/plan` (`feedback` uses it too).
@@ -109,8 +109,9 @@ Change the Usage line `       planner next <plan-folder>` to `       planner nex
 
 ### 4. `internal/cli/root_test.go`
 
-Add an `issue any` field to `fakeGH`. In `JSON`, pick `g.issue` when `args[0] == "issue"`, `g.view` when
-`args[0] == "pr"`, otherwise `g.graphql`.
+Add an `issue any` field and an `err error` field to `fakeGH`. In `JSON`, record the call first, then return
+`g.err` when it is set. Otherwise pick `g.issue` when `args[0] == "issue"`, `g.view` when `args[0] == "pr"`,
+otherwise `g.graphql`. `err` is nil by default, so existing `feedback` tests are unaffected.
 
 ### 5. Tests
 
@@ -144,8 +145,13 @@ Add an `issue any` field to `fakeGH`. In `JSON`, pick `g.issue` when `args[0] ==
   - "does not call the plan agent": `h.agent.calls` is empty after a successful run.
   - "raises for a folder that is not a directory, without calling gh": `h.assertError("nope is not a directory",
     "next", "nope", "12")`; `h.gh.calls` is empty.
+  - "raises gh's error and writes no file": with `ITERATION-001.md` present, set
+    `h.gh.err = errors.New("gh failed: not found")`; `h.assertError("gh failed: not found", "next", folder,
+    "12")`; then `assert.NoFileExists(t, folder+"/ITERATION-002.md")` and stdout is empty. Add `errors` to the
+    file's imports.
 
-Any gh-failure path is covered by the package test; the CLI fake does not need an error mode.
+The package test proves `Fetch` returns gh's error unchanged; the CLI test above proves that the CLI fetches
+before it creates the file, so a gh failure leaves no `ITERATION-<NNN>.md` behind.
 
 ### 6. `README.md` (follow the repo's `update-readme` skill)
 
@@ -200,6 +206,7 @@ text had to be copied in by hand.
 - The next command's behaviour lives in a new internal/next package.
 
 Assisted-by: Claude Code (Claude Opus 5.5, plan)
+Assisted-by: Claude Code (Claude Opus 5.5, review)
 ```
 
 ---
@@ -214,3 +221,16 @@ Assisted-by: Claude Code (Claude Opus 5.5, plan)
 | Elapsed | 41s |
 | Model | sonnet |
 | Tokens | ~45k (estimate) |
+
+---
+
+## Stats
+
+| Field | Value |
+| --- | --- |
+| Status | Completed |
+| Started | 2026-12-05T18:21:02Z |
+| Finished | 2026-12-05T18:21:28Z |
+| Elapsed | 26s |
+| Model | sonnet |
+| Tokens | ~60k (estimate) |
