@@ -72,6 +72,7 @@ func TestDecisions(t *testing.T) {
 			assert.Contains(t, section, part)
 		}
 		assert.NotContains(t, section, "create it")
+		assert.NotContains(t, section, "Add a decision only if it constrains work beyond")
 		assert.False(t, strings.HasSuffix(section, "\n"))
 	})
 
@@ -80,9 +81,21 @@ func TestDecisions(t *testing.T) {
 		require.NoError(t, err)
 
 		for _, part := range []string{"create it", "and ask\n  the user to confirm", "`Replaces: …`",
-			"`Commit`, `Manual check: …`", "Replaced by"} {
+			"`Commit`, `Manual check: …`", "Replaced by",
+			"Add a decision only if it constrains work beyond\nthis plan and isn't recorded in code, docs or\nissues. Remove it once it is.",
+			"repository's files and the brief only.",
+			"step 2. Act only on the rows they confirm.",
+			"own Decisions table still records every row.",
+			"confirms is now recorded in code, docs or issues."} {
 			assert.Contains(t, section, part)
 		}
 		assert.Less(t, strings.Index(section, "Read only that section."), strings.Index(section, "create it"))
+	})
+
+	t.Run("puts the rule before the update steps", func(t *testing.T) {
+		section, err := Decisions("docs/plans/x", true)
+		require.NoError(t, err)
+
+		assert.Less(t, strings.Index(section, "Add a decision only if"), strings.Index(section, "- If it does not exist, create it."))
 	})
 }
