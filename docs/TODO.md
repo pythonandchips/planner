@@ -20,6 +20,7 @@
 - Add a review with judges command that will use `pi` to produce 3 review files. once the files are created have claude opus combine and provide updates. 
 - Add an option for the outputs to be in html format
 - Record usage stats (exit code, elapsed time, tokens from the claude session transcript via --session-id) after the claude child process exits. From [PLAN-001.md](plans/202612042137-migrate-planner-from-ruby-to-go/PLAN-001.md).
+- Update the plan, explore, review and run prompts to always update `TABLE-OF-CONTENT.md` (and expect `DECISIONS.md`), since `planner new` now always creates them, instead of only when the file exists.
 
 ## Advised TODO.
 This list comes from a review of work done with the planner command.

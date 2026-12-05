@@ -1,6 +1,6 @@
 # planner
 
-planner manages a four-step workflow for working with a coding agent. Start with `planner new <name>`, which creates a plan folder with an empty `ITERATION-001.md`, and write the task's brief in it. For each later iteration, `planner next <plan-folder>` creates the next empty `ITERATION-<NNN>.md`.
+planner manages a four-step workflow for working with a coding agent. Start with `planner new <name>`, which creates a plan folder with an empty `ITERATION-001.md`, `DECISIONS.md` and `TABLE-OF-CONTENT.md`, and write the task's brief in `ITERATION-001.md`. For each later iteration, `planner next <plan-folder>` creates the next empty `ITERATION-<NNN>.md`.
 
 1. **Explore** (optional): an agent explores the codebase and gathers context for the task. `planner explore`
 2. **Plan**: give the agent a specific task and shape the solution. `planner plan`
@@ -35,7 +35,7 @@ Run from the project root. A command that takes a file also takes a plan folder,
 planner new [--dir <folder>] <given-name>
 ```
 
-Creates a plan folder under `docs/plans/` with an empty `ITERATION-001.md` in it, and prints the file's path.
+Creates a plan folder under `docs/plans/` with an empty `ITERATION-001.md`, `DECISIONS.md` and `TABLE-OF-CONTENT.md` in it, and prints the path of `ITERATION-001.md`.
 
 - `--dir <folder>`, `-d`: create the plan folder under this folder, relative to the project root.
 

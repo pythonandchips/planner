@@ -20,7 +20,7 @@ func newNew(env Env) *cobra.Command {
 	var dir string
 	cmd := &cobra.Command{
 		Use:   "new [--dir <folder>] <given-name>",
-		Short: "Create a plan folder with an empty ITERATION-001.md and print the file's path",
+		Short: "Create a plan folder with an empty ITERATION-001.md, DECISIONS.md and TABLE-OF-CONTENT.md, and print the ITERATION-001.md path",
 		Args:  cobra.ArbitraryArgs,
 		RunE: func(_ *cobra.Command, args []string) error {
 			if dir == "" || len(args) == 0 || args[0] == "" {
@@ -39,8 +39,10 @@ func newNew(env Env) *cobra.Command {
 			if err := os.MkdirAll(path, 0o755); err != nil {
 				return err
 			}
-			if err := os.WriteFile(pathnamePlus(path, firstIteration), nil, 0o644); err != nil {
-				return err
+			for _, name := range []string{firstIteration, plan.DecisionsFile, plan.TOCFile} {
+				if err := os.WriteFile(pathnamePlus(path, name), nil, 0o644); err != nil {
+					return err
+				}
 			}
 			_, err := fmt.Fprintln(env.Stdout, pathnamePlus(folder, firstIteration))
 			return err

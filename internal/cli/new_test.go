@@ -49,6 +49,22 @@ func TestNew(t *testing.T) {
 		assertEmptyFile(t, filepath.Join(h.dir, "work/202610271216-hello/ITERATION-001.md"))
 	})
 
+	t.Run("creates an empty DECISIONS.md and TABLE-OF-CONTENT.md in the plan folder", func(t *testing.T) {
+		h := newHarness(t)
+		require.Equal(t, 0, h.run("new", "Hello"))
+
+		assertEmptyFile(t, filepath.Join(h.dir, "docs/plans/202610271216-hello/DECISIONS.md"))
+		assertEmptyFile(t, filepath.Join(h.dir, "docs/plans/202610271216-hello/TABLE-OF-CONTENT.md"))
+	})
+
+	t.Run("creates an empty DECISIONS.md and TABLE-OF-CONTENT.md in the --dir folder", func(t *testing.T) {
+		h := newHarness(t)
+		require.Equal(t, 0, h.run("new", "--dir", "work", "Hello"))
+
+		assertEmptyFile(t, filepath.Join(h.dir, "work/202610271216-hello/DECISIONS.md"))
+		assertEmptyFile(t, filepath.Join(h.dir, "work/202610271216-hello/TABLE-OF-CONTENT.md"))
+	})
+
 	t.Run("ignores extra args", func(t *testing.T) {
 		h := newHarness(t)
 		require.Equal(t, 0, h.run("new", "Hello", "extra"))
