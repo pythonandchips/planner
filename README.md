@@ -47,13 +47,14 @@ planner new --dir work/plans "Add login"  # => work/plans/202610271216-add-login
 ### planner next
 
 ```sh
-planner next <plan-folder>
+planner next <plan-folder> [<issue>]
 ```
 
-Creates the next empty `ITERATION-<NNN>.md` in a plan folder, numbered one past the highest `ITERATION-NNN.md` there (or `001` when there is none), and prints the file's path.
+Creates the next empty `ITERATION-<NNN>.md` in a plan folder, numbered one past the highest `ITERATION-NNN.md` there (or `001` when there is none), and prints the file's path. Given a GitHub issue, as a URL or number that `gh issue view` takes, it writes the issue's title, URL and quoted body to the new file instead. This needs the [GitHub CLI](https://cli.github.com) (`gh`) installed and logged in.
 
 ```sh
 planner next docs/plans/202610271216-add-login  # => docs/plans/202610271216-add-login/ITERATION-002.md
+planner next docs/plans/202610271216-add-login https://github.com/o/r/issues/12  # => docs/plans/202610271216-add-login/ITERATION-002.md
 ```
 
 ### planner explore

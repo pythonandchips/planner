@@ -98,10 +98,53 @@ func TestNext(t *testing.T) {
 		h.assertError(file+" is not a directory", "next", file)
 	})
 
-	t.Run("raises a usage error with no arguments, two arguments or an option", func(t *testing.T) {
+	t.Run("raises a usage error with no arguments, three arguments or an option", func(t *testing.T) {
 		h := setup(t)
 		h.assertUsage(Usage, "next")
-		h.assertUsage(Usage, "next", folder, folder)
+		h.assertUsage(Usage, "next", folder, "12", "x")
 		h.assertUsage(Usage, "next", "--dir", folder)
+		h.assertUsage(Usage, "next", folder, "--issue")
+	})
+
+	t.Run("with an issue", func(t *testing.T) {
+		const url = "https://github.com/o/r/issues/12"
+		withIssue := func(t *testing.T, names ...string) *harness {
+			h := setup(t, names...)
+			h.gh.issue = map[string]any{"number": 12, "title": "Add login", "body": "Users need to log in.",
+				"url": url}
+			return h
+		}
+
+		t.Run("writes the issue to the next iteration file and prints its path", func(t *testing.T) {
+			h := withIssue(t, "ITERATION-001.md")
+			require.Equal(t, 0, h.run("next", folder, url))
+
+			content, err := os.ReadFile(folder + "/ITERATION-002.md")
+			require.NoError(t, err)
+			assert.Equal(t, "# Issue #12: Add login\n\nhttps://github.com/o/r/issues/12\n\n> Users need to log in.\n",
+				string(content))
+			assert.Equal(t, "docs/plans/x/ITERATION-002.md\n", h.stdout.String())
+		})
+
+		t.Run("passes the issue to gh as given", func(t *testing.T) {
+			h := withIssue(t)
+			require.Equal(t, 0, h.run("next", folder, "12"))
+
+			assert.Equal(t, [][]string{{"issue", "view", "12", "--json", "number,title,body,url"}}, h.gh.calls)
+		})
+
+		t.Run("does not call the plan agent", func(t *testing.T) {
+			h := withIssue(t)
+			require.Equal(t, 0, h.run("next", folder, "12"))
+
+			assert.Empty(t, h.agent.calls)
+		})
+
+		t.Run("raises for a folder that is not a directory, without calling gh", func(t *testing.T) {
+			h := withIssue(t)
+			h.assertError("nope is not a directory", "next", "nope", "12")
+
+			assert.Empty(t, h.gh.calls)
+		})
 	})
 }

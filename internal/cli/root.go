@@ -20,7 +20,7 @@ const Version = "0.2.0"
 
 // Usage is printed to stderr on bad usage.
 const Usage = `usage: planner new [--dir <folder>] <given-name>
-       planner next <plan-folder>
+       planner next <plan-folder> [<issue>]
        planner plan <iteration-file|plan-folder>
        planner feedback <plan-folder> <pr>
        planner run [--model <model>] [--print] <plan-file|plan-folder>
