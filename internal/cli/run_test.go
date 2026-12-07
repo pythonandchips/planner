@@ -65,6 +65,9 @@ func TestRun(t *testing.T) {
 			{"keeps the plan and review attribution and adds its own", []string{
 				"9. When you commit, start from the plan's suggested", "them: `Assisted-by: <agent> (<model>, run)`.",
 				"the single `Assisted-by:` trailer of the", "and do not add a `Co-Authored-By:` line."}},
+			{"writes minimal code that follows the architecture guidance", []string{
+				"11. Write the minimal code that does each step. Follow",
+				"the architecture guidance in the repository, such"}},
 			{"appends the stats to the plan file", []string{
 				"end of `PLAN-001.md`, below everything already", "---\n\n## Stats\n\n| Field | Value |"}},
 			{"fills in the model and asks for a labelled token estimate", []string{

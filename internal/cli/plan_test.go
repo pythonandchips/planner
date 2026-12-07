@@ -76,6 +76,13 @@ func TestPlan(t *testing.T) {
 		assert.Contains(t, prompt, "5. **End the plan with a Commit section.**")
 	})
 
+	t.Run("asks for minimal code that follows the architecture guidance", func(t *testing.T) {
+		h := withIteration(t, "ITERATION-001.md")
+
+		assertIncludes(t, h.prompt("plan", iteration), "4. Plan only the minimal code that achieves the brief.",
+			"architecture guidance in the repository, such as")
+	})
+
 	t.Run("ends the suggested commit message with the plan agent attribution", func(t *testing.T) {
 		h := withIteration(t, "ITERATION-001.md")
 

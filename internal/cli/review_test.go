@@ -110,6 +110,11 @@ func TestReview(t *testing.T) {
 			assertIncludes(t, prompt(t), "Check that:", "## High-confidence findings", "## Top recommendations")
 		})
 
+		t.Run("checks that the code is simple and follows the architecture guidance", func(t *testing.T) {
+			assertIncludes(t, prompt(t), "6. The code the plan asks for is simple: the minimal",
+				"need, and it follows the architecture guidance in")
+		})
+
 		t.Run("has no lens section and no ERB leftovers", func(t *testing.T) {
 			p := prompt(t)
 			assert.NotContains(t, p, "## Lens")
@@ -163,6 +168,11 @@ func TestReview(t *testing.T) {
 
 			assertIncludes(t, p, "only through the lens below", "check security\n", "`## Lens`")
 			assert.NotContains(t, p, "Check that:")
+		})
+
+		t.Run("leaves out the simplicity check", func(t *testing.T) {
+			assert.NotContains(t, run(t, setup(t), "--lens", "check security", plan).Prompt,
+				"6. The code the plan asks for is simple")
 		})
 
 		t.Run("still checks the decisions in force", func(t *testing.T) {

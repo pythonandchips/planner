@@ -162,3 +162,16 @@ the repository's own architecture guidance.
 
 Assisted-by: Claude Code (Claude Opus 5.5, plan)
 ```
+
+---
+
+## Stats
+
+| Field | Value |
+| --- | --- |
+| Status | Completed |
+| Started | 2026-12-07T19:35:06Z |
+| Finished | 2026-12-07T19:35:28Z |
+| Elapsed | 0m 22s |
+| Model | sonnet |
+| Tokens | ~45k (estimate) |
