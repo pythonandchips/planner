@@ -33,13 +33,13 @@ const Usage = `usage: planner new [--dir <folder>] <given-name>
 
 // Agent is the coding agent planner hands prompts to. Each hand-off returns the agent's exit code.
 type Agent interface {
-	Plan(prompt string) (int, error)
-	Run(prompt, model string) (int, error)
-	Review(prompt, model, reportFile, sourceFile, tocFile string) (int, error)
-	Explore(prompt, model, findingsFile, tocFile string) (int, error)
-	ExploreDeep(prompt, model, findingsFile, tocFile, branchPrefix string) (int, error)
-	Summarise(prompt, model, summaryBase, tocFile string) (int, error)
-	TOC(prompt, model, tocFile string) (int, error)
+	Plan(prompt, sessionID string) (int, error)
+	Run(prompt, model, sessionID string) (int, error)
+	Review(prompt, model, reportFile, sourceFile, tocFile, sessionID string) (int, error)
+	Explore(prompt, model, findingsFile, tocFile, sessionID string) (int, error)
+	ExploreDeep(prompt, model, findingsFile, tocFile, branchPrefix, sessionID string) (int, error)
+	Summarise(prompt, model, summaryBase, tocFile, sessionID string) (int, error)
+	TOC(prompt, model, tocFile, sessionID string) (int, error)
 	RunTools() []string
 	DefaultRunModel() string
 	DefaultReviewModel() string

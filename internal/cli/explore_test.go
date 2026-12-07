@@ -174,13 +174,13 @@ func TestExplore(t *testing.T) {
 			assert.NotContains(t, p, "Resolve every open question before writing")
 		})
 
-		t.Run("has the stats with the model", func(t *testing.T) {
+		t.Run("has the commands that needed help in the stats", func(t *testing.T) {
 			p := prompt(t)
 			assertIncludes(t, p,
-				"Add the following to the very end of\n`docs/plans/x/FINDINGS-001.md`, below everything already",
-				"---\n\n## Stats", "| Model | default-explore-model |",
+				"following to the very end of `docs/plans/x/FINDINGS-001.md`,",
+				"---\n\n## Stats\n\n### Commands that needed help", "When there were none, add nothing.",
 				"### Commands that needed help\n\n| Command | What happened | Suggested fix |")
-			assertExcludes(t, p, "| Status | Completed or Stopped |", "| Started |")
+			assertExcludes(t, p, "| Status | Completed or Stopped |", "| Started |", "| Model |", "| Tokens |")
 		})
 
 		t.Run("has the summary format", func(t *testing.T) {
@@ -263,7 +263,7 @@ func TestExplore(t *testing.T) {
 
 		t.Run("shares the findings, check-in, stats, table of contents and summary sections", func(t *testing.T) {
 			assertIncludes(t, prompt(t), "# FINDINGS-001 — <short title>", "## Check-in\n\nAfter each round's write",
-				"| Model | default-explore-model |", "## Summary for the user",
+				"### Commands that needed help", "## Summary for the user",
 				"update `docs/plans/x/TABLE-OF-CONTENT.md` as described under")
 		})
 

@@ -39,7 +39,9 @@ func newTOC(env Env) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return handOff(env.Agent.TOC(text, model, tocFile))
+			return handOffWithStats(env, "", "", func(id string) (int, error) {
+				return env.Agent.TOC(text, model, tocFile, id)
+			})
 		},
 	}
 	cmd.Flags().StringVarP(&model, "model", "m", env.Agent.DefaultTOCModel(), "the model to write it with")

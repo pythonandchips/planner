@@ -15,11 +15,9 @@
 - add a command that sets the current folder for planner so that when you run `plan`, `review` etc it defaults to the set folder
 - Add a github url to a file which will mean the todo's and contexts can be kept on a card. There could be multiple cards per folder so need to think more on how that will sync
 - [Skill] No comments unless appoved by me
-- Ensure all files output a estimate token usage
 - Add an option for creating output as html. This will require explore, plan, review, summarise and toc to be able to ingest html
 - Add a review with judges command that will use `pi` to produce 3 review files. once the files are created have claude opus combine and provide updates. 
 - Add an option for the outputs to be in html format
-- Record usage stats (exit code, elapsed time, tokens from the claude session transcript via --session-id) after the claude child process exits. From [PLAN-001.md](plans/202612042137-migrate-planner-from-ruby-to-go/PLAN-001.md).
 - Update the plan, explore, review and run prompts to always update `TABLE-OF-CONTENT.md` (and expect `DECISIONS.md`), since `planner new` now always creates them, instead of only when the file exists.
 
 ## Advised TODO.
@@ -32,7 +30,6 @@ This list comes from a review of work done with the planner command.
 - Tell the plan agent to check the expected values it writes into specs, for example with a quick script, or to describe the behaviour and let the run agent fill in the values. Literal expected values written by hand were the most common error that reviews found.
 - Have the plan agent suggest a skill or `CLAUDE.md` change when PR feedback corrects a repo convention. Tests that read the Unovis config were added in three plans and then deleted in a fourth, because nothing recorded the convention.
 - Check with `git check-ignore` whether the plan folder is ignored, and render the plan and run prompts to match. When `docs/` is ignored, every plan explains this while the run prompt still says to stage the plan file and the table of contents.
-- Record real token usage and elapsed time in the stats instead of the agent's estimate, for example from Claude Code's JSON output or the session transcript. Most plans report "~60k (estimate)", and some elapsed times are too short to be true.
 - Add a "Skipped verification" row to the run stats for steps the user chose to skip. Plans recorded skipped rubocop and stylelint steps as free text outside the template.
 - Make commit attribution consistent across plan, review and run. Commits show a mix of `Assisted-by:` without the stage, `Co-Authored-By:` and both, because Claude Code's own attribution instruction and the repo's `commit-message` skill compete with the planner prompts.
 - Tell the plan agent to name the skill that runs a command, such as `running-yarn`, rather than copying the command into the plan. A plan hard-coded `private/bin/yarn` after the skill had changed to `bin/agent-yarn`.

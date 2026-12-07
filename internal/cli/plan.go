@@ -63,7 +63,7 @@ func planIteration(env Env, path string) error {
 	if err != nil {
 		return err
 	}
-	return handOff(env.Agent.Plan(text))
+	return handOffWithStats(env, file, "Completed", func(id string) (int, error) { return env.Agent.Plan(text, id) })
 }
 
 // iterationFile resolves path to an existing ITERATION-<N>.md and returns it with its number.

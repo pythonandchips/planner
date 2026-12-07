@@ -35,14 +35,14 @@ func newRun(env Env) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			text, err := runPrompt(file, model)
+			text, err := runPrompt(file)
 			if err != nil {
 				return err
 			}
 			if printOnly {
 				return printJSON(env, text, model)
 			}
-			return handOff(env.Agent.Run(text, model))
+			return handOffWithStats(env, file, "", func(id string) (int, error) { return env.Agent.Run(text, model, id) })
 		},
 	}
 	cmd.Flags().StringVarP(&model, "model", "m", env.Agent.DefaultRunModel(), "the model to run with")
@@ -76,7 +76,7 @@ func printJSON(env Env, text, model string) error {
 	}{text, model, env.Agent.RunTools()})
 }
 
-func runPrompt(file, model string) (string, error) {
+func runPrompt(file string) (string, error) {
 	content, err := os.ReadFile(file)
 	if err != nil {
 		return "", err
@@ -91,7 +91,7 @@ func runPrompt(file, model string) (string, error) {
 		return "", err
 	}
 	return prompt.Run(prompt.RunData{
-		PlanFile: file, Plan: strings.TrimRight(string(content), "\n"), Model: model,
+		PlanFile: file, Plan: strings.TrimRight(string(content), "\n"),
 		TocFile: plan.TOCPath(folder), TableOfContent: toc, UntrustedContent: untrusted,
 	})
 }

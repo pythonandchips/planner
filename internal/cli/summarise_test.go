@@ -138,10 +138,11 @@ func TestSummarise(t *testing.T) {
 				"`commit-message` skill")
 		})
 
-		t.Run("has both reply formats with the model in the stats", func(t *testing.T) {
-			assertIncludes(t, prompt(t), "## Summary for the user", "Summary written to `<path>`.\n\n",
-				"<the summary>\n\n**Stats:**", "| Model | default-summarise-model |",
-				"**Commands that needed help:**", "Never add stats to the output.")
+		t.Run("has both reply formats with the commands that needed help", func(t *testing.T) {
+			p := prompt(t)
+			assertIncludes(t, p, "## Summary for the user", "Summary written to `<path>`.\n\n",
+				"<the summary>\n\n**Commands that needed help:**", "Never add the commands that needed help to the")
+			assertExcludes(t, p, "**Stats:**", "| Tokens |")
 		})
 
 		t.Run("updates the table of contents when it exists", func(t *testing.T) {

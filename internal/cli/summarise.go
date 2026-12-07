@@ -68,13 +68,15 @@ func summarise(env Env, file, num, model, brief string) error {
 		return err
 	}
 	text, err := prompt.Summarise(prompt.SummariseData{
-		SourceFile: file, Folder: folder, SummaryBase: summaryBase, Model: model, Brief: brief, TocFile: tocFile,
+		SourceFile: file, Folder: folder, SummaryBase: summaryBase, Brief: brief, TocFile: tocFile,
 		TableOfContent: toc, UntrustedContent: untrusted,
 	})
 	if err != nil {
 		return err
 	}
-	return handOff(env.Agent.Summarise(text, model, summaryBase, tocFile))
+	return handOffWithStats(env, "", "", func(id string) (int, error) {
+		return env.Agent.Summarise(text, model, summaryBase, tocFile, id)
+	})
 }
 
 // summaryTaken reports whether a file or folder base exists, or a file base.<ext>.

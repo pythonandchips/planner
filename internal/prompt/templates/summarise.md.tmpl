@@ -92,8 +92,9 @@ permissions or blocked by the sandbox, commands you
 asked the user to run, and commands that failed and
 had to be run again in another form.
 
-Never add stats to the output. Give them only in the
-reply, as shown under "Summary for the user".
+Never add the commands that needed help to the
+output. Give them only in the reply, as shown under
+"Summary for the user".
 
 ## Summary for the user
 
@@ -104,13 +105,6 @@ exactly this format:
 Summary written to `<path>`.
 
 <what the output is, in one line>
-
-**Stats:**
-
-| Field | Value |
-| --- | --- |
-| Model | {{.Model}} |
-| Tokens | <best estimate, e.g. ~85k> (estimate) |
 
 **Commands that needed help:**
 
@@ -124,13 +118,6 @@ this format:
 
 ```
 <the summary>
-
-**Stats:**
-
-| Field | Value |
-| --- | --- |
-| Model | {{.Model}} |
-| Tokens | <best estimate, e.g. ~85k> (estimate) |
 
 **Commands that needed help:**
 

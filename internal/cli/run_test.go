@@ -54,8 +54,6 @@ func TestRun(t *testing.T) {
 				"- the same failure still fails after three fixes"}},
 			{"adds the deviations before the stats", []string{
 				"end of `PLAN-001.md`, before the", "## Deviations\n\n- <what failed> failed because <cause>; changed"}},
-			{"asks for the start time before anything else", []string{
-				"Before anything else, run `date -u +%Y-%m-%dT%H:%M:%SZ`"}},
 			{"writes the deviations and stats on finish and on stop, staging the plan file and fixed files", []string{
 				"7. Write the deviations, then the stats, when you", "stage `PLAN-001.md` and every file"}},
 			{"stages and commits nothing when the plan says not to commit", []string{
@@ -69,9 +67,7 @@ func TestRun(t *testing.T) {
 				"11. Write the minimal code that does each step. Follow",
 				"the architecture guidance in the repository, such"}},
 			{"appends the stats to the plan file", []string{
-				"end of `PLAN-001.md`, below everything already", "---\n\n## Stats\n\n| Field | Value |"}},
-			{"fills in the model and asks for a labelled token estimate", []string{
-				"| Model | default-model |", "(estimate) |"}},
+				"of `PLAN-001.md`, below everything already there,", "---\n\n## Stats\n\n| Field | Value |"}},
 			{"lists commands that needed help", []string{
 				"### Commands that needed help\n\n| Command | What happened | Suggested fix |"}},
 		} {
@@ -79,6 +75,12 @@ func TestRun(t *testing.T) {
 				assertIncludes(t, prompt(t), tc.includes...)
 			})
 		}
+
+		t.Run("leaves the measured stats to planner and keeps the status", func(t *testing.T) {
+			p := prompt(t)
+			assertExcludes(t, p, "date -u", "| Started |", "| Model |", "| Tokens |")
+			assertIncludes(t, p, "| Status | Completed or Stopped |")
+		})
 
 		t.Run("leaves no ERB tags behind", func(t *testing.T) {
 			assert.NotContains(t, prompt(t), "<%")
@@ -99,10 +101,6 @@ func TestRun(t *testing.T) {
 		require.Equal(t, 0, h.run("run", "PLAN-001.md", "-m", "x"))
 
 		assert.Equal(t, "x", h.call().Model)
-	})
-
-	t.Run("puts the chosen model in the stats", func(t *testing.T) {
-		assert.Contains(t, setup(t).prompt("run", "-m", "x", "PLAN-001.md"), "| Model | x |")
 	})
 
 	t.Run("raises UsageError for a missing -m value", func(t *testing.T) {
@@ -190,7 +188,6 @@ func TestRun(t *testing.T) {
 			require.Equal(t, 0, h.run("run", "PLAN-001.md", "-p", "-m", "x"))
 
 			assert.Equal(t, "x", output(t, h)["model"])
-			assert.Contains(t, output(t, h)["prompt"], "| Model | x |")
 		})
 
 		t.Run("does not start the agent", func(t *testing.T) {

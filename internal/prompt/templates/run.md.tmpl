@@ -7,9 +7,6 @@
 Implement the plan `{{.PlanFile}}`, given in the `<plan>` tags above.
 Follow it exactly.
 
-Before anything else, run `date -u +%Y-%m-%dT%H:%M:%SZ`
-and keep the output as the start time.
-
 ## Rules
 
 1. Do every step the plan lists, in order, and nothing
@@ -128,10 +125,9 @@ blocked by the sandbox, commands you asked the user to
 run, and commands that failed and had to be run again in
 another form.
 
-To write the stats, run `date -u +%Y-%m-%dT%H:%M:%SZ`
-for the finish time. Then add the following to the very
-end of `{{.PlanFile}}`, below everything already
-there, and change nothing else in that file:
+To write the stats, add the following to the very end
+of `{{.PlanFile}}`, below everything already there,
+and change nothing else in that file:
 
 ```
 ---
@@ -141,11 +137,6 @@ there, and change nothing else in that file:
 | Field | Value |
 | --- | --- |
 | Status | Completed or Stopped |
-| Started | <start time> |
-| Finished | <finish time> |
-| Elapsed | <finish minus start, e.g. 17m 29s> |
-| Model | {{.Model}} |
-| Tokens | <best estimate, e.g. ~85k> (estimate) |
 | Stopped at | <the step you stopped at> |
 | Reason | <one sentence on why> |
 

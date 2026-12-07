@@ -20,44 +20,59 @@ type call struct {
 	Args                  []string
 }
 
-// fakeAgent records calls instead of launching a coding agent.
+// fakeAgent records calls and session IDs instead of launching a coding agent. When transcript is set, each
+// hand-off writes it as the session's transcript under home.
 type fakeAgent struct {
-	calls []call
-	code  int
-	err   error
+	calls      []call
+	sessionIDs []string
+	home       string
+	transcript string
+	code       int
+	err        error
 }
 
-func (a *fakeAgent) record(c call) (int, error) {
+func (a *fakeAgent) record(c call, sessionID string) (int, error) {
 	a.calls = append(a.calls, c)
+	a.sessionIDs = append(a.sessionIDs, sessionID)
+	if a.transcript != "" {
+		dir := filepath.Join(a.home, ".claude", "projects", "-repo")
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return 0, err
+		}
+		if err := os.WriteFile(filepath.Join(dir, sessionID+".jsonl"), []byte(a.transcript), 0o644); err != nil {
+			return 0, err
+		}
+	}
 	return a.code, a.err
 }
 
-func (a *fakeAgent) Plan(prompt string) (int, error) {
-	return a.record(call{Method: "plan", Prompt: prompt})
+func (a *fakeAgent) Plan(prompt, sessionID string) (int, error) {
+	return a.record(call{Method: "plan", Prompt: prompt}, sessionID)
 }
 
-func (a *fakeAgent) Run(prompt, model string) (int, error) {
-	return a.record(call{Method: "run", Prompt: prompt, Model: model})
+func (a *fakeAgent) Run(prompt, model, sessionID string) (int, error) {
+	return a.record(call{Method: "run", Prompt: prompt, Model: model}, sessionID)
 }
 
-func (a *fakeAgent) Review(prompt, model, reportFile, sourceFile, tocFile string) (int, error) {
-	return a.record(call{"review", prompt, model, []string{reportFile, sourceFile, tocFile}})
+func (a *fakeAgent) Review(prompt, model, reportFile, sourceFile, tocFile, sessionID string) (int, error) {
+	return a.record(call{"review", prompt, model, []string{reportFile, sourceFile, tocFile}}, sessionID)
 }
 
-func (a *fakeAgent) Explore(prompt, model, findingsFile, tocFile string) (int, error) {
-	return a.record(call{"explore", prompt, model, []string{findingsFile, tocFile}})
+func (a *fakeAgent) Explore(prompt, model, findingsFile, tocFile, sessionID string) (int, error) {
+	return a.record(call{"explore", prompt, model, []string{findingsFile, tocFile}}, sessionID)
 }
 
-func (a *fakeAgent) ExploreDeep(prompt, model, findingsFile, tocFile, branchPrefix string) (int, error) {
-	return a.record(call{"explore_deep", prompt, model, []string{findingsFile, tocFile, branchPrefix}})
+func (a *fakeAgent) ExploreDeep(prompt, model, findingsFile, tocFile, branchPrefix, sessionID string) (int, error) {
+	return a.record(call{"explore_deep", prompt, model, []string{findingsFile, tocFile, branchPrefix}},
+		sessionID)
 }
 
-func (a *fakeAgent) Summarise(prompt, model, summaryBase, tocFile string) (int, error) {
-	return a.record(call{"summarise", prompt, model, []string{summaryBase, tocFile}})
+func (a *fakeAgent) Summarise(prompt, model, summaryBase, tocFile, sessionID string) (int, error) {
+	return a.record(call{"summarise", prompt, model, []string{summaryBase, tocFile}}, sessionID)
 }
 
-func (a *fakeAgent) TOC(prompt, model, tocFile string) (int, error) {
-	return a.record(call{"toc", prompt, model, []string{tocFile}})
+func (a *fakeAgent) TOC(prompt, model, tocFile, sessionID string) (int, error) {
+	return a.record(call{"toc", prompt, model, []string{tocFile}}, sessionID)
 }
 
 func (*fakeAgent) RunTools() []string            { return []string{"Tool"} }
@@ -117,6 +132,7 @@ func newHarness(t *testing.T) *harness {
 		Now:   func() time.Time { return time.Date(2026, 10, 27, 12, 16, 0, 0, time.Local) },
 		Agent: h.agent, Skills: os.DirFS(filepath.Join(dir, "skills")), GH: h.gh,
 	}
+	h.agent.home = h.env.Home
 	return h
 }
 
@@ -247,14 +263,14 @@ func TestCLI(t *testing.T) {
 }
 
 func TestExecuteGoOnly(t *testing.T) {
-	t.Run("returns the agent's exit code and prints nothing", func(t *testing.T) {
+	t.Run("returns the agent's exit code and prints nothing but the missing usage", func(t *testing.T) {
 		h := newHarness(t)
 		write(t, "ITERATION-001.md", "x")
 		h.agent.code = 3
 
 		assert.Equal(t, 3, h.run("plan", "ITERATION-001.md"))
 		assert.Empty(t, h.stdout.String())
-		assert.Empty(t, h.stderr.String())
+		assert.Equal(t, "[planner] no usage found for session "+h.agent.sessionIDs[0]+"\n", h.stderr.String())
 	})
 
 	t.Run("prefixes an agent error with [planner]", func(t *testing.T) {

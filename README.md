@@ -63,7 +63,7 @@ planner next docs/plans/202610271216-add-login https://github.com/o/r/issues/12 
 planner explore [--model <model>] [--deep] <iteration-file|plan-folder>
 ```
 
-Has the agent answer an `ITERATION-<N>.md` brief by exploring the code or data in rounds, checking in with you after each, and write a read-only `FINDINGS-<N>.md` next to it. It reads the decisions in force from the folder's `DECISIONS.md` before it starts.
+Has the agent answer an `ITERATION-<N>.md` brief by exploring the code or data in rounds, checking in with you after each, and write a read-only `FINDINGS-<N>.md` next to it. It reads the decisions in force from the folder's `DECISIONS.md` before it starts. Planner appends the measured usage to the `FINDINGS-<N>.md` after the session.
 
 - `--model <model>`, `-m`: default `opus`.
 - `--deep`, `-d`: once you have clarified the brief and replied `Make it so`, the agent works on its own, researching and building spikes, and lists the spikes' branches in the findings. It first asks whether it can use git worktrees; if it cannot, it works on one local branch at a time in your checkout, hands work to at most one spike at a time, and pushes nothing.
@@ -74,7 +74,7 @@ Has the agent answer an `ITERATION-<N>.md` brief by exploring the code or data i
 planner plan <iteration-file|plan-folder>
 ```
 
-Has the agent write the `PLAN-<N>.md` for an `ITERATION-<N>.md` next to it. It asks you about anything left open, including whether the plan should end in a commit. At the end it creates or updates the folder's `DECISIONS.md`, which lists the decisions in force and the ones a later plan replaced. If a new answer changes a decision in force, it asks you to confirm.
+Has the agent write the `PLAN-<N>.md` for an `ITERATION-<N>.md` next to it. It asks you about anything left open, including whether the plan should end in a commit. At the end it creates or updates the folder's `DECISIONS.md`, which lists the decisions in force and the ones a later plan replaced. If a new answer changes a decision in force, it asks you to confirm. After the session, planner appends a `## Stats` block with `Status: Completed` and the session's measured usage to the `ITERATION-<N>.md`: the start, finish and elapsed time, models, tokens, cost and exit code, read from the claude session transcript under `~/.claude/projects`.
 
 ### planner feedback
 
@@ -92,7 +92,7 @@ The file holds the unresolved inline threads that are not outdated, the review s
 planner review [--model <model>] [--lens <text>|-] <file|plan-folder>
 ```
 
-Has the agent review a `PLAN-<N>.md` or `FINDINGS-<N>.md` against the code and write `REVIEW-<N>.md` next to it. Ask in the session and it applies its suggestions to the plan. For a plan, it reads the decisions in force from the folder's `DECISIONS.md` and reports anything in the plan that goes against them, whatever the lens.
+Has the agent review a `PLAN-<N>.md` or `FINDINGS-<N>.md` against the code and write `REVIEW-<N>.md` next to it. Ask in the session and it applies its suggestions to the plan. For a plan, it reads the decisions in force from the folder's `DECISIONS.md` and reports anything in the plan that goes against them, whatever the lens. Planner appends the measured usage to the `REVIEW-<N>.md` after the session.
 
 - `--model <model>`, `-m`: default `opus`.
 - `--lens <text>`, `-l`: narrow the review, for example to security or performance; `--lens -` reads it from stdin.
@@ -103,7 +103,7 @@ Has the agent review a `PLAN-<N>.md` or `FINDINGS-<N>.md` against the code and w
 planner run [--model <model>] [--print] <plan-file|plan-folder>
 ```
 
-Has the agent implement a `PLAN-<N>.md` exactly, fixing failing verification steps or stopping to explain, then append deviations and stats to the plan. It commits only when the plan says to.
+Has the agent implement a `PLAN-<N>.md` exactly, fixing failing verification steps or stopping to explain, then append deviations and its status to the plan. Planner then appends the measured usage. It commits only when the plan says to.
 
 - `--model <model>`, `-m`: default `sonnet`.
 - `--print`, `-p`: print the prompt, model and allowed tools as JSON instead, to run with your own `claude` command.
@@ -114,7 +114,7 @@ Has the agent implement a `PLAN-<N>.md` exactly, fixing failing verification ste
 planner summarise [--model <model>] [--brief <text>|-] <file|plan-folder>
 ```
 
-Has the agent summarise a `PLAN-<N>.md`, `REVIEW-<N>.md` or `FINDINGS-<N>.md` in the format the brief asks for (markdown, a diagram, a slide deck ...). The summary comes back in the session, or is written to `SUMMARY-<N>.<ext>` next to the file when the brief asks for it on disk.
+Has the agent summarise a `PLAN-<N>.md`, `REVIEW-<N>.md` or `FINDINGS-<N>.md` in the format the brief asks for (markdown, a diagram, a slide deck ...). The summary comes back in the session, or is written to `SUMMARY-<N>.<ext>` next to the file when the brief asks for it on disk. Planner prints the measured usage to stderr after the session.
 
 - `--model <model>`, `-m`: default `opus`.
 - `--brief <text>`, `-b`: what to summarise and how; `--brief -` reads it from stdin. Without it you get a short markdown summary.
@@ -125,7 +125,7 @@ Has the agent summarise a `PLAN-<N>.md`, `REVIEW-<N>.md` or `FINDINGS-<N>.md` in
 planner toc [--model <model>] <plan-folder>
 ```
 
-Has the agent write `TABLE-OF-CONTENT.md` in a plan folder, replacing any existing one.
+Has the agent write `TABLE-OF-CONTENT.md` in a plan folder, replacing any existing one. Planner prints the measured usage to stderr after the session.
 
 - `--model <model>`, `-m`: default `haiku`.
 

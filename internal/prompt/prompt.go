@@ -28,7 +28,7 @@ type PlanData struct {
 
 // RunData fills the run prompt.
 type RunData struct {
-	PlanFile, Plan, Model, TocFile, TableOfContent, UntrustedContent string
+	PlanFile, Plan, TocFile, TableOfContent, UntrustedContent string
 }
 
 // ReviewData fills the review prompt. Findings picks the findings template over the plan one, and an empty
@@ -39,18 +39,18 @@ type ReviewData struct {
 	DecisionsFile, Decisions                                                       string
 }
 
-// ExploreData fills the explore prompt, or the deep explore prompt when Deep is set. FindingsFile, Model and
-// Title also fill the explore partials.
+// ExploreData fills the explore prompt, or the deep explore prompt when Deep is set. FindingsFile and Title also
+// fill the explore partials.
 type ExploreData struct {
-	Deep                                                                              bool
-	IterationFile, Folder, BranchPrefix, TocFile, TableOfContent, FindingsFile, Model string
-	Title, UntrustedContent                                                           string
-	DecisionsFile, Decisions                                                          string
+	Deep                                                                       bool
+	IterationFile, Folder, BranchPrefix, TocFile, TableOfContent, FindingsFile string
+	Title, UntrustedContent                                                    string
+	DecisionsFile, Decisions                                                   string
 }
 
 // SummariseData fills the summarise prompt. An empty Brief means no brief.
 type SummariseData struct {
-	SourceFile, Folder, SummaryBase, Model, Brief, TocFile, TableOfContent, UntrustedContent string
+	SourceFile, Folder, SummaryBase, Brief, TocFile, TableOfContent, UntrustedContent string
 }
 
 // TOCData fills the toc prompt.
@@ -86,7 +86,7 @@ func Explore(data ExploreData) (string, error) {
 		"stats":              &full.Stats,
 		"summary_for_user":   &full.SummaryForUser,
 	}
-	locals := struct{ FindingsFile, Model, Title string }{data.FindingsFile, data.Model, data.Title}
+	locals := struct{ FindingsFile, Title string }{data.FindingsFile, data.Title}
 	for name, field := range partials {
 		text, err := render("_explore_"+name+".md.tmpl", locals)
 		if err != nil {

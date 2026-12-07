@@ -21,18 +21,18 @@ func recorder() (Claude, *[][]string) {
 func TestClaude(t *testing.T) {
 	t.Run("plans with opus using the given prompt", func(t *testing.T) {
 		agent, calls := recorder()
-		_, err := agent.Plan("do the plan")
+		_, err := agent.Plan("do the plan", "sid")
 		require.NoError(t, err)
 
-		assert.Equal(t, [][]string{{"claude", "--model", "opus", "do the plan"}}, *calls)
+		assert.Equal(t, [][]string{{"claude", "--model", "opus", "--session-id", "sid", "do the plan"}}, *calls)
 	})
 
 	t.Run("runs the prompt with the given model", func(t *testing.T) {
 		agent, calls := recorder()
-		_, err := agent.Run("do it", "haiku")
+		_, err := agent.Run("do it", "haiku", "sid")
 		require.NoError(t, err)
 
-		assert.Equal(t, [][]string{{"claude", "--model", "haiku", "do it"}}, *calls)
+		assert.Equal(t, [][]string{{"claude", "--model", "haiku", "--session-id", "sid", "do it"}}, *calls)
 	})
 
 	t.Run("defaults the run model to sonnet", func(t *testing.T) {
@@ -45,10 +45,10 @@ func TestClaude(t *testing.T) {
 
 	t.Run("reviews with the given model, read-only tools and only the report and plan writable", func(t *testing.T) {
 		agent, calls := recorder()
-		_, err := agent.Review("review it", "opus", "d/REVIEW-001.md", "d/PLAN-001.md", "d/TABLE-OF-CONTENT.md")
+		_, err := agent.Review("review it", "opus", "d/REVIEW-001.md", "d/PLAN-001.md", "d/TABLE-OF-CONTENT.md", "sid")
 		require.NoError(t, err)
 
-		assert.Equal(t, [][]string{{"claude", "--model", "opus", "--tools=Read,Grep,Glob,Write",
+		assert.Equal(t, [][]string{{"claude", "--model", "opus", "--session-id", "sid", "--tools=Read,Grep,Glob,Write",
 			"--allowedTools=Edit(d/REVIEW-001.md),Edit(d/PLAN-001.md),Edit(d/TABLE-OF-CONTENT.md)",
 			"review it"}}, *calls)
 	})
@@ -60,10 +60,10 @@ func TestClaude(t *testing.T) {
 	t.Run("explores with the given model, read-only tools plus WebFetch, and the findings file writable",
 		func(t *testing.T) {
 			agent, calls := recorder()
-			_, err := agent.Explore("explore it", "opus", "d/FINDINGS-001.md", "d/TABLE-OF-CONTENT.md")
+			_, err := agent.Explore("explore it", "opus", "d/FINDINGS-001.md", "d/TABLE-OF-CONTENT.md", "sid")
 			require.NoError(t, err)
 
-			assert.Equal(t, [][]string{{"claude", "--model", "opus", "--tools=Read,Grep,Glob,Write,WebFetch",
+			assert.Equal(t, [][]string{{"claude", "--model", "opus", "--session-id", "sid", "--tools=Read,Grep,Glob,Write,WebFetch",
 				"--allowedTools=Edit(d/FINDINGS-001.md),Edit(d/TABLE-OF-CONTENT.md),WebFetch",
 				"explore it"}}, *calls)
 		})
@@ -76,27 +76,27 @@ func TestClaude(t *testing.T) {
 		argv := func(t *testing.T) []string {
 			t.Helper()
 			agent, calls := recorder()
-			_, err := agent.ExploreDeep("dig in", "opus", "d/FINDINGS-001.md", "d/TABLE-OF-CONTENT.md", "x")
+			_, err := agent.ExploreDeep("dig in", "opus", "d/FINDINGS-001.md", "d/TABLE-OF-CONTENT.md", "x", "sid")
 			require.NoError(t, err)
 			return (*calls)[0]
 		}
 
 		t.Run("runs claude with web search, a shell and subagents, the findings and toc editable and the push allowed",
 			func(t *testing.T) {
-				assert.Equal(t, []string{"claude", "--model", "opus",
+				assert.Equal(t, []string{"claude", "--model", "opus", "--session-id", "sid",
 					"--tools=Read,Grep,Glob,Write,Edit,WebFetch,WebSearch,Bash,Agent,Skill",
 					"--allowedTools=Edit(d/FINDINGS-001.md),Edit(d/TABLE-OF-CONTENT.md),WebFetch,WebSearch," +
-						"Bash(git push -u origin x-*)"}, argv(t)[0:5])
+						"Bash(git push -u origin x-*)"}, argv(t)[0:7])
 			})
 
 		t.Run("removes every MCP tool", func(t *testing.T) {
-			assert.Equal(t, "--disallowedTools=mcp__*", argv(t)[5])
+			assert.Equal(t, "--disallowedTools=mcp__*", argv(t)[7])
 		})
 
 		t.Run("stops git prompting, turns off connectors, asks before installs and sandboxes all but the push",
 			func(t *testing.T) {
 				var settings map[string]any
-				require.NoError(t, json.Unmarshal([]byte(strings.TrimPrefix(argv(t)[6], "--settings=")), &settings))
+				require.NoError(t, json.Unmarshal([]byte(strings.TrimPrefix(argv(t)[8], "--settings=")), &settings))
 
 				assert.Equal(t, map[string]any{
 					"env":                       map[string]any{"GIT_TERMINAL_PROMPT": "0"},
@@ -111,7 +111,7 @@ func TestClaude(t *testing.T) {
 
 		t.Run("defines the spike subagent in its own worktree and spike_on_branch with no isolation", func(t *testing.T) {
 			var agents map[string]any
-			require.NoError(t, json.Unmarshal([]byte(strings.TrimPrefix(argv(t)[7], "--agents=")), &agents))
+			require.NoError(t, json.Unmarshal([]byte(strings.TrimPrefix(argv(t)[9], "--agents=")), &agents))
 			tools := []any{"Read", "Grep", "Glob", "Edit", "Write", "Bash", "WebFetch", "WebSearch"}
 
 			assert.Equal(t, map[string]any{
@@ -155,19 +155,19 @@ func TestClaude(t *testing.T) {
 		})
 
 		t.Run("passes the prompt last", func(t *testing.T) {
-			assert.Equal(t, []string{"dig in"}, argv(t)[8:])
+			assert.Equal(t, []string{"dig in"}, argv(t)[10:])
 		})
 
 		t.Run("encodes the JSON in Ruby's key order with an empty allowedDomains list", func(t *testing.T) {
 			args := argv(t)
-			settings := strings.TrimPrefix(args[6], "--settings=")
+			settings := strings.TrimPrefix(args[8], "--settings=")
 			assert.True(t, strings.HasPrefix(settings, `{"env":{"GIT_TERMINAL_PROMPT":"0"},`+
 				`"disableClaudeAiConnectors":true,"worktree":{"baseRef":"head"},"permissions":{"ask":[`))
 			assert.True(t, strings.HasSuffix(settings, `"sandbox":{"enabled":true,"autoAllowBashIfSandboxed":true,`+
 				`"allowUnsandboxedCommands":true,"excludedCommands":["git push -u origin x-*"],`+
 				`"network":{"allowedDomains":[]}}}`))
 
-			agents := strings.TrimPrefix(args[7], "--agents=")
+			agents := strings.TrimPrefix(args[9], "--agents=")
 			assert.True(t, strings.HasPrefix(agents, `{"spike":{"description":`))
 			assert.Contains(t, agents, `"model":"inherit","maxTurns":200,"isolation":"worktree"},"spike_on_branch":{`)
 			assert.True(t, strings.HasSuffix(agents, `"model":"inherit","maxTurns":200}}`))
@@ -178,10 +178,10 @@ func TestClaude(t *testing.T) {
 	t.Run("summarises with the given model, shell and web tools, and only the summary paths and toc writable",
 		func(t *testing.T) {
 			agent, calls := recorder()
-			_, err := agent.Summarise("sum it", "opus", "d/SUMMARY-001", "d/TABLE-OF-CONTENT.md")
+			_, err := agent.Summarise("sum it", "opus", "d/SUMMARY-001", "d/TABLE-OF-CONTENT.md", "sid")
 			require.NoError(t, err)
 
-			assert.Equal(t, [][]string{{"claude", "--model", "opus", "--tools=Read,Grep,Glob,Write,Bash,WebFetch,Skill",
+			assert.Equal(t, [][]string{{"claude", "--model", "opus", "--session-id", "sid", "--tools=Read,Grep,Glob,Write,Bash,WebFetch,Skill",
 				"--allowedTools=Edit(d/SUMMARY-001.*),Edit(d/SUMMARY-001/**),Edit(d/TABLE-OF-CONTENT.md)",
 				"sum it"}}, *calls)
 		})
@@ -192,10 +192,10 @@ func TestClaude(t *testing.T) {
 
 	t.Run("writes the table of contents headless with the given model and only that file writable", func(t *testing.T) {
 		agent, calls := recorder()
-		_, err := agent.TOC("list it", "haiku", "d/TABLE-OF-CONTENT.md")
+		_, err := agent.TOC("list it", "haiku", "d/TABLE-OF-CONTENT.md", "sid")
 		require.NoError(t, err)
 
-		assert.Equal(t, [][]string{{"claude", "-p", "--model", "haiku", "--tools=Read,Grep,Glob,Write",
+		assert.Equal(t, [][]string{{"claude", "-p", "--model", "haiku", "--session-id", "sid", "--tools=Read,Grep,Glob,Write",
 			"--allowedTools=Edit(d/TABLE-OF-CONTENT.md)", "list it"}}, *calls)
 	})
 

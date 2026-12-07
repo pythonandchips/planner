@@ -66,14 +66,16 @@ func explore(env Env, file, num, model string, deep bool) error {
 	}
 	text, err := prompt.Explore(prompt.ExploreData{
 		Deep: deep, IterationFile: file, Folder: folder, BranchPrefix: branchPrefix, TocFile: tocFile,
-		TableOfContent: toc, FindingsFile: findingsFile, Model: model, Title: baseWithout(findingsFile, ".md"),
+		TableOfContent: toc, FindingsFile: findingsFile, Title: baseWithout(findingsFile, ".md"),
 		UntrustedContent: untrusted, DecisionsFile: plan.DecisionsPath(folder), Decisions: decisions,
 	})
 	if err != nil {
 		return err
 	}
-	if deep {
-		return handOff(env.Agent.ExploreDeep(text, model, findingsFile, tocFile, branchPrefix))
-	}
-	return handOff(env.Agent.Explore(text, model, findingsFile, tocFile))
+	return handOffWithStats(env, findingsFile, "", func(id string) (int, error) {
+		if deep {
+			return env.Agent.ExploreDeep(text, model, findingsFile, tocFile, branchPrefix, id)
+		}
+		return env.Agent.Explore(text, model, findingsFile, tocFile, id)
+	})
 }

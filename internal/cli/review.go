@@ -86,5 +86,7 @@ func runReview(env Env, file, num string, findings bool, model, lens string) err
 	if err != nil {
 		return err
 	}
-	return handOff(env.Agent.Review(text, model, reviewFile, file, tocFile))
+	return handOffWithStats(env, reviewFile, "", func(id string) (int, error) {
+		return env.Agent.Review(text, model, reviewFile, file, tocFile, id)
+	})
 }
