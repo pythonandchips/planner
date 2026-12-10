@@ -111,7 +111,7 @@ func TestNext(t *testing.T) {
 		const url = "https://github.com/o/r/issues/12"
 		withIssue := func(t *testing.T, names ...string) *harness {
 			h := setup(t, names...)
-			h.gh.issue = map[string]any{"number": 12, "title": "Add login", "body": "Users need to log in.",
+			h.gh.issue = map[string]any{"id": "I_1", "number": 12, "title": "Add login", "body": "Users need to log in.",
 				"url": url}
 			return h
 		}
@@ -125,13 +125,42 @@ func TestNext(t *testing.T) {
 			assert.Equal(t, "# Issue #12: Add login\n\nhttps://github.com/o/r/issues/12\n\n> Users need to log in.\n",
 				string(content))
 			assert.Equal(t, "docs/plans/x/ITERATION-002.md\n", h.stdout.String())
+			assert.Empty(t, h.stderr.String())
 		})
 
 		t.Run("passes the issue to gh as given", func(t *testing.T) {
 			h := withIssue(t)
 			require.Equal(t, 0, h.run("next", folder, "12"))
 
-			assert.Equal(t, [][]string{{"issue", "view", "12", "--json", "number,title,body,url"}}, h.gh.calls)
+			assert.Equal(t, []string{"issue", "view", "12", "--json", "id,number,title,body,url"}, h.gh.calls[0])
+		})
+
+		t.Run("moves the issue's card to In progress and says so on stderr", func(t *testing.T) {
+			h := withIssue(t)
+			h.gh.graphql = map[string]any{"data": map[string]any{"node": map[string]any{"projectItems": map[string]any{
+				"nodes": []any{map[string]any{
+					"id": "PVTI_1",
+					"project": map[string]any{"id": "P_1", "title": "Roadmap", "field": map[string]any{"id": "F_1",
+						"options": []any{map[string]any{"id": "O_1", "name": "Todo"},
+							map[string]any{"id": "O_2", "name": "In progress"}}}},
+					"fieldValueByName": map[string]any{"name": "Todo"},
+				}},
+			}}}}
+			require.Equal(t, 0, h.run("next", folder, "12"))
+
+			assert.Equal(t, "docs/plans/x/ITERATION-001.md\n", h.stdout.String())
+			assert.Equal(t, "Moved #12 to In progress in Roadmap\n", h.stderr.String())
+			assert.Contains(t, h.gh.calls[len(h.gh.calls)-1], "option=O_2")
+		})
+
+		t.Run("warns and keeps the file when gh cannot move the card", func(t *testing.T) {
+			h := withIssue(t)
+			h.gh.graphqlErr = errors.New("gh failed: missing scope")
+			require.Equal(t, 0, h.run("next", folder, "12"))
+
+			fileExists(t, folder+"/ITERATION-001.md")
+			assert.Equal(t, "docs/plans/x/ITERATION-001.md\n", h.stdout.String())
+			assert.Equal(t, "Not moved: gh failed: missing scope\n", h.stderr.String())
 		})
 
 		t.Run("does not call the plan agent", func(t *testing.T) {

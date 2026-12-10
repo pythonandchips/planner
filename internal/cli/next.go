@@ -27,8 +27,10 @@ func newNext(env Env) *cobra.Command {
 				return errors.New(folder + " is not a directory")
 			}
 			content := ""
+			var issue next.Issue
 			if len(args) == 2 {
-				issue, err := next.Fetch(env.GH, args[1])
+				var err error
+				issue, err = next.Fetch(env.GH, args[1])
 				if err != nil {
 					return err
 				}
@@ -38,8 +40,15 @@ func newNext(env Env) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			_, err = fmt.Fprintln(env.Stdout, path)
-			return err
+			if _, err := fmt.Fprintln(env.Stdout, path); err != nil {
+				return err
+			}
+			if len(args) == 2 {
+				if err := next.Move(env.GH, issue, env.Stdin, env.Stderr); err != nil {
+					_, _ = fmt.Fprintf(env.Stderr, "Not moved: %s\n", err)
+				}
+			}
+			return nil
 		},
 	}
 }

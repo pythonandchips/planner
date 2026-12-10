@@ -85,7 +85,7 @@ func (*fakeAgent) DefaultTOCModel() string       { return "default-toc-model" }
 // fakeGH returns canned gh JSON and records the arguments it was called with.
 type fakeGH struct {
 	view, graphql, issue any
-	err                  error
+	err, graphqlErr      error
 	calls                [][]string
 }
 
@@ -93,6 +93,9 @@ func (g *fakeGH) JSON(v any, args ...string) error {
 	g.calls = append(g.calls, args)
 	if g.err != nil {
 		return g.err
+	}
+	if g.graphqlErr != nil && args[0] == "api" {
+		return g.graphqlErr
 	}
 	data := g.graphql
 	switch args[0] {
